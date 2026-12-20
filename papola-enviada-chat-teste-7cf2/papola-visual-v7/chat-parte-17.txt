@@ -1,0 +1,44 @@
+root.querySelector('.pc-send').disabled=false;}
+  }
+
+  function closeRealtime(){
+    if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}
+    if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&activeConversation)loadMessages();
+  });
+  function escapeHtml(value){return esc(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+  startGuestSession();
+  sb.auth.onAuthStateChange((_event,session)=>{
+    const next=session?.user||null;
+    if(next?.id && next.id!==user?.id){user=next;syncProfile(user.user_metadata?.display_name||'Pessoa Papola').then(renderHome).catch(e=>console.error('[Papola chat]',e));}
+  });
+  window.addEventListener('beforeunload',closeRealtime);
+  return true;
+  }
+
+  // The loader rewrites the document from an async fetch. The chat script can
+  // arrive while that document is still being assembled, so retry briefly.
+  let observer = null;
+  let retryTimer = null;
+  const tryInitialize = () => {
+    if (!initializeChat()) return;
+    if (observer) observer.disconnect();
+    if (retryTimer) clearInterval(retryTimer);
+  };
+  tryInitialize();
+  if (!chatInitialized) {
+    observer = new MutationObserver(tryInitialize);
+    observer.observe(document, { childList: true, subtree: true });
+    retryTimer = setInterval(tryInitialize, 100);
+    setTimeout(() => {
+      if (!chatInitialized) {
+        if (observer) observer.disconnect();
+        if (retryTimer) clearInterval(retryTimer);
+        console.error('[Papola chat] O chat não encontrou o contêiner ou a biblioteca Supabase.');
+      }
+    }, 20000);
+  }
+})();
