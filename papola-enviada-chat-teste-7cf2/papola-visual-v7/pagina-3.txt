@@ -1,0 +1,1 @@
+document.head.appendChild(lib)}catch(e){document.getElementById('wait').textContent='Não foi possível abrir a Papola neste navegador.';console.error(e)}})()</script>
