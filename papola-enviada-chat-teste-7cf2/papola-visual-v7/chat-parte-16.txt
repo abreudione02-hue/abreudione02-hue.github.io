@@ -1,0 +1,49 @@
+gando mensagens…</div></div></div>
+        <form id="pc-compose" class="pc-compose"><textarea id="pc-message" rows="1" maxlength="4000" placeholder="Escreva uma mensagem…" aria-label="Escreva uma mensagem"></textarea><button class="pc-send" type="submit" aria-label="Enviar mensagem">Enviar</button></form>
+      </div>`;
+    root.querySelector('#pc-back').addEventListener('click',renderHome);
+    setupStage();
+    root.querySelector('#pc-refresh').addEventListener('click',()=>loadMessages());
+    root.querySelector('#pc-compose').addEventListener('submit',sendMessage);
+    root.querySelector('#pc-message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();root.querySelector('#pc-compose').requestSubmit();}});
+    await loadMessages();
+    realtimeChannel=sb.channel('papola-chat-'+conversationId).on('postgres_changes',{event:'INSERT',schema:'public',table:'papola_messages',filter:'conversation_id=eq.'+conversationId},payload=>{
+      if(payload.new?.conversation_id===conversationId)loadMessages();
+    }).subscribe();
+    // Realtime normally delivers immediately; polling also recovers missed events,
+    // unavailable WebSockets, and silent publication/configuration gaps.
+    refreshTimer=setInterval(()=>{
+      if(!document.hidden&&activeConversation===conversationId)loadMessages();
+    },4000);
+  }
+
+  async function loadMessages() {
+    const box=root.querySelector('#pc-messages');if(!box||!activeConversation)return;
+    const conversationId=activeConversation;
+    const stayAtBottom=renderedConversationId!==conversationId||box.scrollHeight-box.scrollTop-box.clientHeight<48;
+    const {data,error}=await sb.from('papola_messages').select('id,conversation_id,sender_id,body_text,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(200);
+    if(activeConversation!==conversationId||!box.isConnected)return;
+    if(error){box.replaceChildren(el('div','pc-empty',safeError(error)));return;}
+    box.replaceChildren();
+    if(!data?.length)box.append(el('div','pc-empty','Essa conversa começou agora. Envie um oi!'));
+    let prevDay='',prevSender=null,prevBubble=null;
+    (data||[]).forEach(m=>{
+      const dk=dayKey(m.created_at);
+      if(dk!==prevDay){box.append(el('div','pc-day',dayLabel(m.created_at)));prevDay=dk;prevSender=null;prevBubble=null;}
+      const bubble=el('div','pc-bubble '+(m.sender_id===user.id?'mine':'theirs'));
+      if(prevBubble&&prevSender===m.sender_id){prevBubble.classList.add('not-last');bubble.classList.add('after');}
+      bubble.append(document.createTextNode(esc(m.body_text)));
+      bubble.append(el('span','pc-time',fmtTime(m.created_at)));
+      box.append(bubble);prevSender=m.sender_id;prevBubble=bubble;
+    });
+    renderedConversationId=conversationId;
+    if(stayAtBottom)box.scrollTop=box.scrollHeight;
+  }
+
+  async function sendMessage(event) {
+    event.preventDefault();const field=root.querySelector('#pc-message');const button=root.querySelector('.pc-send');
+    const body=String(field.value||'').trim();if(!body||!activeConversation||busy)return;
+    busy=true;button.disabled=true;
+    try{const {error}=await sb.from('papola_messages').insert({conversation_id:activeConversation,sender_id:user.id,body_text:body});if(error)throw error;field.value='';await loadMessages();}
+    catch(e){const box=root.querySelector('#pc-messages');if(box)box.append(el('div','pc-empty',safeError(e)));}
+    finally{busy=false;if(root.querySelector('.pc-send'))
