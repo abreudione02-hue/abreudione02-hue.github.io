@@ -1,0 +1,40 @@
+nt.getElementById('bottomHome');if(home)home.click();else root.classList.add('hidden');});
+    await refreshConversations();
+  }
+
+  function renderNewConversation() {
+    closeRealtime();activeConversation=null;activePerson=null;
+    root.innerHTML=`
+      <div class="pc-wrap">
+        <div class="pc-head"><button type="button" class="pc-back" id="pc-search-back" aria-label="Voltar">‹</button><div><h3>Nova conversa</h3><div class="pc-sub">Encontre alguém da Papola</div></div></div>
+        <div class="pc-search-body"><form id="pc-search-form" class="pc-search-form"><input id="pc-search" class="pc-field" placeholder="Buscar por nome…" aria-label="Buscar pessoas" autocomplete="off"><button id="pc-search-btn" class="pc-secondary" type="submit">Buscar</button></form><div id="pc-people" class="pc-list"><div class="pc-empty">Digite um nome para encontrar pessoas.</div></div><p class="pc-status" aria-live="polite"></p></div>
+      </div>`;
+    root.querySelector('#pc-search-back').addEventListener('click',renderHome);
+    root.querySelector('#pc-search-form').addEventListener('submit',async e=>{
+      e.preventDefault();const list=root.querySelector('#pc-people');const term=root.querySelector('#pc-search').value.trim();
+      if(term.length<2){list.replaceChildren(el('div','pc-empty','Digite pelo menos 2 letras para buscar.'));return;}
+      list.replaceChildren(el('div','pc-empty','Procurando…'));
+      try{const people=await getPeople(term);list.replaceChildren();if(!people.length){list.append(el('div','pc-empty','Ninguém encontrado com esse nome.'));return;}people.forEach(p=>{const row=personRow(p,'Iniciar conversa');row.addEventListener('click',()=>openWith(p));list.append(row);});}
+      catch(e){list.replaceChildren(el('div','pc-empty',safeError(e)));}
+    });
+    root.querySelector('#pc-search').focus();
+  }
+
+  async function refreshConversations() {
+    const list=root.querySelector('#pc-conversations');if(!list)return;
+    try{const items=await getConversations();list.replaceChildren();if(!items.length){const empty=el('div','pc-empty-action');empty.append(el('p',null,'Quando você começar uma conversa, ela vai aparecer aqui.'));const button=el('button','pc-primary','Nova conversa');button.type='button';button.addEventListener('click',renderNewConversation);empty.append(button);list.append(empty);return;}
+      items.forEach(c=>{const preview=c.last?(c.last.sender_id===user.id?'Você: ':'')+c.last.body_text:'Conversa iniciada';const row=personRow(c.person,preview,listTime((c.last||c).created_at));row.addEventListener('click',()=>openWith(c.person,c.id));list.append(row);});
+    }catch(e){list.replaceChildren(el('div','pc-empty',safeError(e)));}
+  }
+
+  async function openWith(person, existingId=null) {
+    try{
+      let id=existingId;
+      if(!id){const {data,error}=await sb.rpc('papola_get_or_create_conversation',{p_other_user_id:person.id});if(error)throw error;id=data;}
+      if(!id)throw new Error('Não foi possível abrir essa conversa.');
+      activePerson=person;activeConversation=id;await renderConversation();
+    }catch(e){const s=root.querySelector('.pc-status');if(s){s.textContent=safeError(e);s.classList.add('error');}}
+  }
+
+
+  const ROSE_BG='linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA
