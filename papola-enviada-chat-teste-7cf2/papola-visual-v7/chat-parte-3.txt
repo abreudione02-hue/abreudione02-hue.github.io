@@ -1,0 +1,40 @@
+fff!important}
+    #chatSheet .pc-head{background:#fff;padding:12px 14px}
+    #chatSheet .pc-userbar{background:#fff}
+    #chatSheet .pc-bubble.mine{background:#f8cfe0;color:#56283c;border:0;border-bottom-right-radius:5px}
+    #chatSheet .pc-bubble.mine .pc-time{color:#a1607b}
+    #chatSheet .pc-bubble.theirs{background:#fdeef4;color:#4f3a46;border:1px solid #f7dde8;border-bottom-left-radius:5px}
+    #chatSheet .pc-bubble.theirs .pc-time{color:#a58593}
+    #chatSheet .pc-compose{background:#fff;border-top:1px solid #f6e9ef}
+    #chatSheet .pc-compose textarea{background:#fff;border:1px solid #efd9e3}
+    #chatSheet .pc-send,#chatSheet .pc-new{background:#e48daf}
+
+    /* ===== Ajuste 3: o chat abre em tela cheia, por dentro; só lista, balões e campo de escrever ===== */
+    #chatSheet:not(.hidden){position:fixed!important;inset:0;z-index:3000;margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;overflow:hidden!important;display:flex;flex-direction:column}
+    body:has(#chatSheet:not(.hidden)){overflow:hidden}
+    body:has(#chatSheet:not(.hidden)) .bottomnav{display:none!important}
+    #chatSheet .pc-wrap{flex:1;min-height:0;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+    #chatSheet .pc-userbar{display:none!important}
+    #chatSheet .pc-head{gap:6px;padding:14px 12px;border-bottom:1px solid #f6e9ef}
+    #chatSheet .pc-head h3{font-size:20px!important}
+    #chatSheet .pc-back{font-size:30px;line-height:1;font-weight:400;padding:2px 12px 6px 4px;color:#d2588a}
+    #chatSheet .pc-convo{flex:1;height:auto!important;min-height:0!important;padding-top:env(safe-area-inset-top,0px);background:#fff}
+    #chatSheet .pc-convo-head{gap:4px;padding:10px 12px;border-bottom:1px solid #f6e9ef}
+    #chatSheet .pc-convo-head .pc-sub{display:none}
+    #chatSheet .pc-convo-title{font-size:17px;font-weight:700;color:#4a2f3d}
+    #chatSheet .pc-messages{padding:16px 12px;gap:6px}
+    #chatSheet .pc-bubble{max-width:78%;padding:9px 13px 6px;border-radius:19px;font-size:15px;line-height:1.35}
+    #chatSheet .pc-bubble.mine{background:linear-gradient(135deg,#ee82ad,#e0689b);color:#fff;border:0;border-bottom-right-radius:6px}
+    #chatSheet .pc-bubble.mine .pc-time{color:#fff;opacity:.85}
+    #chatSheet .pc-bubble.theirs{background:#fdeaf2;color:#4a2f3d;border:0;border-bottom-left-radius:6px}
+    #chatSheet .pc-bubble.theirs .pc-time{color:#a78394}
+    #chatSheet .pc-compose{gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #f6e9ef;background:#fff}
+    #chatSheet .pc-compose textarea{box-sizing:border-box;height:46px;min-height:46px;padding:13px 16px;border:0;border-radius:23px;background:#fdf1f6;font-size:15px}
+    #chatSheet .pc-compose textarea:focus{background:#fceaf2;box-shadow:0 0 0 2px #f3b5cd}
+    #chatSheet .pc-send{height:46px;padding:0 20px;border-radius:23px;background:#e8799f;font-size:15px}
+
+    /* ===== Ajuste 4: aparência de app de conversa (lista com foto e hora, dia, balões agrupados) ===== */
+    #chatSheet .pc-av{width:50px;height:50px;flex:none;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#f7a9c6,#e47aa3);color:#fff;font-size:20px;font-weight:700}
+    #chatSheet .pc-av-sm{width:38px;height:38px;border-radius:12px;font-size:16px}
+    #chatSheet .pc-person{display:flex!important;align-items:center;gap:13px!important;padding:12px 16px!important;border-bottom:0!important}
+    #chatSheet .pc-person-main{flex:1;min-wid
