@@ -1,0 +1,40 @@
+th:0}
+    #chatSheet .pc-person-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+    #chatSheet .pc-person-name{font-size:16px!important;font-weight:700;color:#3f2733}
+    #chatSheet .pc-when{flex:none;font-size:12px;color:#b392a2}
+    #chatSheet .pc-preview{font-size:14px!important;color:#8f7885!important;margin-top:3px!important}
+    #chatSheet .pc-list{padding:4px 0}
+    #chatSheet .pc-convo-head{gap:8px;box-shadow:none;border-bottom:1px solid #f6e9ef!important}
+    #chatSheet .pc-convo-title{font-size:16px!important}
+    #chatSheet .pc-convo,#chatSheet .pc-messages{background:#fff!important}
+    #chatSheet .pc-messages{padding:12px 12px 16px!important;gap:8px!important}
+    #chatSheet .pc-day{align-self:center;margin:8px 0 4px;padding:4px 12px;border-radius:12px;background:#fbe3ec;color:#a4617f;font-size:12px;font-weight:600}
+    #chatSheet .pc-bubble{box-shadow:none!important}
+    #chatSheet .pc-bubble.after{margin-top:-6px}
+    #chatSheet .pc-bubble.mine.not-last{border-bottom-right-radius:19px}
+    #chatSheet .pc-bubble.theirs.not-last{border-bottom-left-radius:19px}
+    #chatSheet .pc-bubble.theirs{background:#fdeaf2!important;color:#43303a!important;border:0!important}
+    #chatSheet .pc-compose{background:#fff;border-top:1px solid #f6e9ef;box-shadow:none}
+    #chatSheet .pc-compose textarea{background:#fff4f8!important;border:0!important}
+
+    /* ===== Ajuste 5: conversa com fundo de rosas (ou foto do celular), como no modelo aprovado ===== */
+    #chatSheet .pc-convo{display:flex;flex-direction:column;position:relative}
+    #chatSheet .pc-stage{position:relative;flex:1;min-height:0;display:flex;background-color:#fdeef3}
+    #chatSheet .pc-stage .pc-messages{flex:1;min-height:0;overflow-y:auto;background:transparent!important}
+    #chatSheet .pc-convo-head{flex:none}
+    #chatSheet .pc-compose{flex:none}
+    #chatSheet .pc-refresh{margin-left:auto;width:44px;height:44px;border-radius:14px;border:1px solid #f1dbe4;background:#fff7fa;color:#d2588a;display:grid;place-items:center;padding:0;cursor:pointer}
+    #chatSheet .pc-bg-btn{position:absolute;top:10px;right:12px;z-index:3;width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 1px 4px #b9638a33;display:grid;place-items:center;padding:0;cursor:pointer}
+    #chatSheet .pc-bg-menu{position:absolute;top:60px;right:12px;z-index:4;background:#fff;border-radius:14px;box-shadow:0 4px 18px #b9638a40;padding:6px;display:flex;flex-direction:column;min-width:210px}
+    #chatSheet .pc-bg-menu.hidden{display:none}
+    #chatSheet .pc-bg-menu button{border:0;background:transparent;padding:12px 12px;text-align:left;font-size:15px;color:#4a2f3d;border-radius:10px;cursor:pointer}
+    #chatSheet .pc-bg-menu button:active{background:#fdeef4}
+    #chatSheet .pc-stage .pc-bubble.theirs{background:#fff!important;box-shadow:0 1px 3px #b9638a26!important}
+    #chatSheet .pc-stage .pc-bubble.mine{box-shadow:0 1px 3px #b9638a33!important}
+    #chatSheet .pc-stage .pc-day{background:#fbe3ecd9;color:#9a4b6e}
+
+    /* ===== Ajuste 6: balões de fala com perninha e tamanho do modelo ===== */
+    #chatSheet .pc-bubble{position:relative;border-radius:22px;padding:11px 16px 8px;font-size:16px;line-height:1.35;max-width:80%}
+    #chatSheet .pc-bubble.mine:not(.not-last){border-bottom-right-radius:6px}
+    #chatSheet .pc-bubble.theirs:not(.not-last){border-bottom-left-radius:6px}
+    #chatSheet .pc-bubble.mine:not(.not-last)::after{content:"";position:absolute;
