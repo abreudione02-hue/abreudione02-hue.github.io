@@ -1,0 +1,61 @@
+Sheet .pc-av{width:clamp(52px,14vw,62px);height:clamp(52px,14vw,62px);font-size:clamp(22px,6vw,26px)}
+    #chatSheet .pc-av-sm{width:clamp(36px,10vw,46px);height:clamp(36px,10vw,46px);font-size:clamp(18px,5.4vw,24px)}
+    #chatSheet .pc-person-name{font-size:clamp(18px,5.6vw,22px)!important}
+    #chatSheet .pc-preview{font-size:clamp(15px,4.6vw,18px)!important}
+    #chatSheet .pc-when{font-size:clamp(13px,3.8vw,15px)}
+    @media(max-width:380px){#chatSheet .pc-body{padding:11px}#chatSheet .pc-convo{height:65vh}}
+  `;
+  document.head.appendChild(style);
+
+  let user = null;
+  let activeConversation = null;
+  let activePerson = null;
+  let realtimeChannel = null;
+  let refreshTimer = null;
+  let renderedConversationId = null;
+  let busy = false;
+  const esc = s => String(s ?? '');
+  const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
+  const status = (host, message, isError=false) => { const n=host.querySelector('.pc-status'); if(n){n.textContent=message||'';n.classList.toggle('error',!!isError);} };
+  const dayKey = v => { try{const d=new Date(v);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}catch{return '';} };
+  const isYesterday = v => { const t=new Date();return dayKey(v)===dayKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1)); };
+  const dayLabel = v => dayKey(v)===dayKey(new Date())?'Hoje':isYesterday(v)?'Ontem':new Date(v).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+  const listTime = v => { if(!v)return '';return dayKey(v)===dayKey(new Date())?fmtTime(v):isYesterday(v)?'Ontem':new Date(v).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}); };
+  const fmtTime = value => { try{return new Date(value).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}catch{return '';} };
+  // Hide only the generated guest/test-style names from view; never touch stored rows.
+  const isTestGuest = name => /^Papola-[a-z0-9]{5}$/i.test(String(name||'').trim());
+  const safeError = e => {
+    const msg = e?.message || 'Não foi possível concluir. Tente novamente.';
+    if (/row-level security|permission denied/i.test(msg)) return 'A conta entrou, mas a permissão do chat precisa ser conferida.';
+    return msg;
+  };
+
+  function renderConnecting(message='Conectando ao chat…') {
+    root.innerHTML = `
+      <div class="pc-wrap">
+        <div class="pc-head"><div><h3>Conversas</h3><div class="pc-sub">Seu cantinho de mensagens privadas</div></div></div>
+        <div class="pc-body"><div class="pc-empty" id="pc-connecting">${escapeHtml(message)}</div></div>
+      </div>`;
+  }
+
+  async function startGuestSession() {
+    renderConnecting();
+    try {
+      const { data: current, error: sessionError } = await sb.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (current.session?.user) {
+        user = current.session.user;
+      } else {
+        const guestName = 'Papola-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        const { data, error } = await sb.auth.signInAnonymously({
+          options: { data: { display_name: guestName } }
+        });
+        if (error) throw error;
+        user = data.user;
+      }
+      const display = user.user_metadata?.display_name || 'Pessoa Papola';
+      await syncProfile(display);
+      await renderHome();
+    } catch (e) {
+      renderConnecting('Não foi possível conectar ao chat. A entrada automática precisa estar ativada no servidor.');
+    
