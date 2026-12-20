@@ -1,0 +1,54 @@
+  const box = root.querySelector('#pc-connecting');
+      if (box) box.title = safeError(e);
+      console.error('[Papola chat]', e);
+    }
+  }
+
+  async function syncProfile(name) {
+    if(!user)return;
+    const clean=String(name||'Pessoa Papola').trim().slice(0,40)||'Pessoa Papola';
+    await sb.from('papola_profiles').update({display_name:clean}).eq('id',user.id);
+  }
+
+  async function getPeople(term='') {
+    let q=sb.from('papola_profiles').select('id,display_name,avatar_url').neq('id',user.id).order('display_name',{ascending:true}).limit(30);
+    const clean=String(term||'').trim().replace(/[,%()]/g,' ');
+    if(clean)q=q.ilike('display_name',`%${clean}%`);
+    const {data,error}=await q;if(error)throw error;return data||[];
+  }
+
+  async function getConversations() {
+    const {data:cs,error}=await sb.from('papola_conversations').select('id,user_one_id,user_two_id,created_at').order('created_at',{ascending:false}).limit(60);
+    if(error)throw error;if(!cs?.length)return [];
+    const peerIds=[...new Set(cs.map(c=>c.user_one_id===user.id?c.user_two_id:c.user_one_id))];
+    const ids=cs.map(c=>c.id);
+    const [pr,mr]=await Promise.all([
+      sb.from('papola_profiles').select('id,display_name,avatar_url').in('id',peerIds),
+      sb.from('papola_messages').select('id,conversation_id,sender_id,body_text,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(250)
+    ]);
+    if(pr.error)throw pr.error;if(mr.error)throw mr.error;
+    const people=new Map((pr.data||[]).map(p=>[p.id,p]));const last=new Map();
+    for(const m of mr.data||[])if(!last.has(m.conversation_id))last.set(m.conversation_id,m);
+    return cs.map(c=>{const peer=c.user_one_id===user.id?c.user_two_id:c.user_one_id;return {...c,person:people.get(peer)||{id:peer,display_name:'Pessoa Papola'},last:last.get(c.id)||null};})
+      .sort((a,b)=>new Date(b.last?.created_at||b.created_at)-new Date(a.last?.created_at||a.created_at));
+  }
+
+  function personRow(person, preview='Toque para conversar', when='') {
+    const b=el('button','pc-person');b.type='button';
+    b.append(el('span','pc-av',String(person.display_name||'P').trim().slice(0,1).toUpperCase()));
+    const main=el('span','pc-person-main');const top=el('span','pc-person-top');
+    top.append(el('span','pc-person-name',person.display_name||'Pessoa Papola'),el('span','pc-when',when));
+    main.append(top,el('span','pc-preview',preview));b.append(main);return b;
+  }
+
+  async function renderHome() {
+    closeRealtime();activeConversation=null;activePerson=null;
+    const display=user?.user_metadata?.display_name||'Pessoa Papola';
+    root.innerHTML=`
+      <div class="pc-wrap">
+        <div class="pc-head"><button type="button" class="pc-back pc-exit" id="pc-exit" aria-label="Sair do chat">‹</button><div><h3>Conversas</h3><div class="pc-sub">Suas mensagens privadas</div></div><div class="pc-head-actions"><button id="pc-new" class="pc-new" type="button" aria-label="Nova conversa" title="Nova conversa">+ Nova</button></div></div>
+        <div class="pc-userbar"><span class="pc-user">Seu nome no chat: ${escapeHtml(display)}</span></div>
+        <div class="pc-home-body"><div id="pc-conversations" class="pc-list"><div class="pc-empty">Carregando conversas…</div></div><p class="pc-status" aria-live="polite"></p></div>
+      </div>`;
+    root.querySelector('#pc-new').addEventListener('click',renderNewConversation);
+    root.querySelector('#pc-exit').addEventListener('click',()=>{const home=docume
