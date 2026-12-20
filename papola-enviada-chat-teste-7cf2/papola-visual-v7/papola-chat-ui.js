@@ -1,0 +1,1 @@
+Promise.all(Array.from({length:18},(_,i)=>fetch('chat-parte-'+i+'.txt').then(r=>{if(!r.ok)throw Error('chat indisponível');return r.text()}))).then(a=>{let s=document.createElement('script');s.textContent=a.join('');document.body.appendChild(s)}).catch(console.error);
