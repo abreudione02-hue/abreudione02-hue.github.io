@@ -1,0 +1,32 @@
+x:1;border:0;border-radius:9px;padding:9px;background:transparent;color:#a17f90;font-size:12px;font-weight:700}
+    #chatSheet .pc-auth-switch button.active{background:#fff;color:#b85f84;box-shadow:0 1px 5px #b96c8a20}
+    #chatSheet .pc-userbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid #f4edf0}
+    #chatSheet .pc-user{font-size:12px;color:#806a76;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #chatSheet .pc-search{display:flex;gap:7px}
+    #chatSheet .pc-search .pc-field{min-width:0}
+    #chatSheet .pc-section{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#a28e98;font-weight:700;margin:4px 0 0}
+    #chatSheet .pc-list{display:grid;gap:5px}
+    #chatSheet .pc-person{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #f5edf1;background:#fff;padding:11px 5px;text-align:left;color:#4f3a46}
+    #chatSheet .pc-person:active{background:#fff8fa}
+    #chatSheet .pc-avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff0f5;color:#c56e91;font-size:16px;font-weight:700}
+    #chatSheet .pc-person-main{min-width:0;flex:1}
+    #chatSheet .pc-person-name{font-size:13px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #chatSheet .pc-preview{font-size:11px;color:#a18e98;display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #chatSheet .pc-empty{padding:13px;border:1px dashed #eadde4;border-radius:13px;color:#a18d98;font-size:12px;text-align:center;line-height:1.5}
+    #chatSheet .pc-empty-action{display:grid;justify-items:center;gap:10px;padding:25px 18px;color:#927f89;font-size:13px;line-height:1.5;text-align:center}
+    #chatSheet .pc-empty-action p{margin:0;max-width:270px}
+    #chatSheet .pc-home-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:220px}
+    #chatSheet .pc-home-body .pc-list{flex:1}
+    #chatSheet .pc-search-body{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:220px}
+    #chatSheet .pc-search-form{display:flex;gap:7px}
+    #chatSheet .pc-search-form .pc-field{min-width:0}
+    #chatSheet .pc-convo{display:flex;flex-direction:column;min-height:390px;height:min(66vh,620px);background:#fff}
+    #chatSheet .pc-convo-head{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #f2e9ed}
+    #chatSheet .pc-back{width:34px;height:34px;border:0;border-radius:50%;background:#fff2f6;color:#b85e83;font-size:20px}
+    #chatSheet .pc-convo-title{font-size:13px;font-weight:700;color:#523b48}
+    #chatSheet .pc-messages{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:#fff;overscroll-behavior:contain}
+    #chatSheet .pc-bubble{max-width:82%;padding:10px 12px;border-radius:17px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 3px #4c34400b}
+    #chatSheet .pc-bubble.mine{align-self:flex-end;background:#fbe5ee;color:#684253;border:1px solid #f5d5e1;border-bottom-right-radius:5px}
+    #chatSheet .pc-bubble.theirs{align-self:flex-start;background:#fff;color:#574651;border:1px solid #eee7eb;border-bottom-left-radius:5px}
+    #chatSheet .pc-time{display:block;font-size:9px;color:#a58f9a;text-align:right;margin-top:4px}
+    #chatSheet .pc-compose{display:flex;align-items:flex-end;gap:7px;padding:10px;border-top
