@@ -1,1 +1,21 @@
-{"published":false}
+{
+  "source_repository": "https://github.com/abreudione02-hue/abreudione02-hue.github.io",
+  "source_commit": "fd628f2bc0d6c9d4096e131d3e6fb090c6224118",
+  "source_preview_path": "papola-comentarios-com-calma-copia-separada-20261229/index.html",
+  "publication_path": "papola-fundos-v4-fundos-teste-20261229-2237",
+  "legacy_patterns": [
+    "papola-img-12.jpg",
+    "papola-img-13.jpg",
+    "papola-img-14.jpg",
+    "papola-img-15.jpg"
+  ],
+  "new_patterns_embedded_as_data_urls": [
+    "natal.jpg",
+    "ano-novo.jpg",
+    "maes.jpg",
+    "pascoa.jpg",
+    "halloween.jpg",
+    "namorados.jpg"
+  ],
+  "published": true
+}
