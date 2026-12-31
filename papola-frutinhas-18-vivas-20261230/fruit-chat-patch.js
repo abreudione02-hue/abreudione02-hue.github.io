@@ -82,7 +82,7 @@
   const doc=document;
   const vividStyle=doc.createElement('style');
   vividStyle.id='papola-fruit-vivid-style';
-  vividStyle.textContent='#collection-fruits img, .sticker-thumb[data-collection="fruits"] img, .sticker-bubble img.fruit-sticker-image { filter: saturate(1.45) contrast(1.10) brightness(1.05); }';
+  vividStyle.textContent='#collection-fruits img, .sticker-thumb[data-collection="fruits"] img, .sticker-bubble img.fruit-sticker-image { filter: saturate(1.70) contrast(1.16) brightness(1.05) !important; opacity: 1 !important; } #collection-fruits img { width: 42px !important; height: 42px !important; object-fit: contain; } .sticker-thumb[data-collection="fruits"] img { width: 58px !important; height: 58px !important; max-width: 100%; object-fit: contain; } .sticker-bubble img.fruit-sticker-image { width: min(150px,42vw) !important; max-height: 150px !important; }';
   doc.head.appendChild(vividStyle);
   const dialog=doc.getElementById('stickers');
   const grid=doc.getElementById('sticker-grid');
