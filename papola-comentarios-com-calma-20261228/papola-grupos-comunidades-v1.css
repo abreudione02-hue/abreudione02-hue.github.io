@@ -1,0 +1,59 @@
+    #groupsSheet{width:100%;max-width:100%;box-sizing:border-box;padding:12px!important}
+    #groupsSheet .pg-wrap{width:100%;max-width:900px;margin:0 auto;color:#432b38;box-sizing:border-box}
+    #groupsSheet .pg-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
+    #groupsSheet .pg-header h3{font-size:19px;margin:0 0 3px;color:#432b38}
+    #groupsSheet .pg-header p{font-size:13px;color:#715b66;margin:0;line-height:1.35}
+    #groupsSheet .pg-primary,#groupsSheet .pg-secondary,#groupsSheet .pg-tags button,#groupsSheet .pg-tabs button,#groupsSheet .pg-card button,#groupsSheet .pg-confirm button,#groupsSheet .pg-actions button,#groupsSheet .pg-back,#groupsSheet .pg-answer,#groupsSheet .pg-message-form button{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;border-radius:12px;cursor:pointer;min-height:40px;padding:9px 12px}
+    #groupsSheet .pg-primary{background:#a64e74;color:white;border:1px solid #a64e74}
+    #groupsSheet .pg-secondary{background:white;color:#684254;border:1px solid #e6cbd7}
+    #groupsSheet .pg-local-note{font-size:12px;line-height:1.4;color:#6e5662;background:#fff5f8;border:1px solid #f2dfe7;border-radius:12px;padding:9px 11px;margin:8px 0 12px}
+    #groupsSheet .pg-create{border:1px solid #efd7e1;background:#fff9fb;border-radius:14px;padding:12px;margin:0 0 12px;display:grid;gap:9px}
+    #groupsSheet .pg-create[hidden],#groupsSheet .pg-confirm[hidden],#groupsSheet .pg-detail[hidden],#groupsSheet .pg-list-area[hidden]{display:none!important}
+    #groupsSheet .pg-create-title{font-weight:700;font-size:15px}
+    #groupsSheet .pg-create label,#groupsSheet .pg-search{display:grid;gap:5px;font-size:12px;font-weight:650;color:#5e4452}
+    #groupsSheet .pg-create label span{font-weight:400;color:#846d78}
+    #groupsSheet .pg-create input,#groupsSheet .pg-create textarea,#groupsSheet .pg-search input,#groupsSheet .pg-message-form input{width:100%;box-sizing:border-box;border:1px solid #e6cbd7;border-radius:11px;padding:10px 11px;font:14px system-ui,-apple-system,"Segoe UI",sans-serif;color:#432b38;background:white;min-height:42px}
+    #groupsSheet .pg-create textarea{resize:vertical;min-height:62px}
+    #groupsSheet .pg-actions{display:flex;justify-content:flex-end;gap:8px}
+    #groupsSheet .pg-tags{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+    #groupsSheet .pg-tags button{min-height:32px;padding:6px 11px;background:#fff;border:1px solid #ecd8e1;color:#774d61;font-size:12px}
+    #groupsSheet .pg-list-area h4{font-size:14px;margin:0 0 8px;color:#543748}
+    #groupsSheet .pg-list{display:grid;gap:9px}
+    #groupsSheet .pg-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;border:1px solid #f0dce5;background:#fff;border-radius:14px;padding:11px}
+    #groupsSheet .pg-card-main{min-width:0}
+    #groupsSheet .pg-card-title{font-size:15px;font-weight:700;line-height:1.25;margin:0 0 3px;overflow-wrap:anywhere}
+    #groupsSheet .pg-card-topic{display:inline-block;font-size:11px;color:#8a4a68;background:#fff1f6;border-radius:999px;padding:3px 8px;margin:1px 0 5px}
+    #groupsSheet .pg-card-description{font-size:12px;line-height:1.4;color:#6f5964;margin:0}
+    #groupsSheet .pg-card button{min-width:84px;align-self:center}
+    #groupsSheet .pg-empty{border:1px dashed #e8cbd8;border-radius:13px;padding:14px;text-align:center;color:#765e69;font-size:13px;background:#fffafd}
+    #groupsSheet .pg-confirm{border:1px solid #e5c8d5;background:#fff6f9;border-radius:13px;padding:12px;margin:0 0 12px}
+    #groupsSheet .pg-confirm strong{display:block;margin-bottom:4px;font-size:14px}
+    #groupsSheet .pg-confirm p{font-size:12px;line-height:1.4;margin:0 0 9px;color:#725b67}
+    #groupsSheet .pg-confirm .pg-actions{justify-content:flex-start}
+    #groupsSheet .pg-detail{border:1px solid #efd8e2;background:#fff;border-radius:15px;padding:12px}
+    #groupsSheet .pg-back{background:transparent;border:0;color:#925171;padding:4px 0;min-height:32px;text-align:left}
+    #groupsSheet .pg-detail h3{font-size:18px;margin:4px 0;color:#432b38}
+    #groupsSheet .pg-detail-intro{font-size:12px;color:#705965;line-height:1.4;margin:0 0 10px}
+    #groupsSheet .pg-tabs{display:flex;gap:7px;border-bottom:1px solid #f0dce5;margin:10px 0;padding-bottom:8px}
+    #groupsSheet .pg-tabs button{background:#fff8fb;border:1px solid #ead3dd;color:#795167;min-height:36px}
+    #groupsSheet .pg-tabs button[aria-selected="true"]{background:#a64e74;color:#fff;border-color:#a64e74}
+    #groupsSheet .pg-chat-panel[hidden],#groupsSheet .pg-quiz-panel[hidden]{display:none!important}
+    #groupsSheet .pg-message-list{display:grid;gap:7px;max-height:250px;overflow:auto;padding:2px 1px 8px}
+    #groupsSheet .pg-message-empty{font-size:13px;color:#806c76;background:#fff8fb;border-radius:11px;padding:12px}
+    #groupsSheet .pg-message{justify-self:end;max-width:88%;background:#eaf3ff;border-radius:13px 13px 4px 13px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+    #groupsSheet .pg-message-name{display:block;font-size:10px;color:#5c6e88;font-weight:700;margin-bottom:2px}
+    #groupsSheet .pg-message-time{display:block;font-size:10px;color:#718096;margin-top:3px;text-align:right}
+    #groupsSheet .pg-message-form{display:flex;gap:7px;align-items:center;margin-top:6px}
+    #groupsSheet .pg-message-form input{flex:1;min-width:0}
+    #groupsSheet .pg-message-form button{background:#a64e74;color:#fff;border:1px solid #a64e74;min-width:64px}
+    #groupsSheet .pg-quiz-image{display:block;width:100%;max-height:185px;object-fit:cover;border-radius:13px;border:1px solid #f0dce5;background:#fff4f8;margin:0 0 10px}
+    #groupsSheet .pg-quiz-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#985373;font-weight:700;margin:0 0 4px}
+    #groupsSheet .pg-quiz-question{font-size:15px;line-height:1.35;margin:0 0 10px;color:#432b38}
+    #groupsSheet .pg-answers{display:grid;gap:7px}
+    #groupsSheet .pg-answer{width:100%;text-align:left;background:#fff;border:1px solid #e7d2dc;color:#573b4a;min-height:42px}
+    #groupsSheet .pg-answer[aria-pressed="true"]{border-color:#a64e74;background:#fff1f6}
+    #groupsSheet .pg-answer:disabled{cursor:default;opacity:.78}
+    #groupsSheet .pg-quiz-result{font-size:13px;margin:9px 0 0;padding:9px 10px;border-radius:10px;background:#f2f8f1;color:#355c3c}
+    #groupsSheet .pg-quiz-result[data-kind="wrong"]{background:#fff4ed;color:#86532c}
+    #groupsSheet .pg-quiz-result[data-kind="poll"]{background:#f5f0fb;color:#5e4c85}
+    @media(max-width:520px){#groupsSheet .pg-header{align-items:flex-start;flex-direction:column}#groupsSheet .pg-header .pg-primary{width:100%}#groupsSheet .pg-card{grid-template-columns:minmax(0,1fr)}#groupsSheet .pg-card button{justify-self:start}#groupsSheet .pg-message-form{align-items:stretch}#groupsSheet .pg-message-form button{min-width:66px}}
