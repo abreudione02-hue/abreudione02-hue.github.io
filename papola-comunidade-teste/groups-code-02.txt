@@ -1,0 +1,49 @@
+      return {joined:Array.isArray(v.joined)?v.joined:[],created:Array.isArray(v.created)?v.created:[],messages:v.messages&&typeof v.messages==='object'?v.messages:{},answers:v.answers&&typeof v.answers==='object'?v.answers:{}};
+    } catch (_) { return {joined:[],created:[],messages:{},answers:{}}; }
+  }
+  const state = loadState();
+  const allGroups = () => [...groups, ...state.created];
+  const getGroup = id => allGroups().find(g => g.id === id);
+  const isJoined = id => state.joined.includes(id);
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify({joined:state.joined,created:state.created,messages:state.messages,answers:state.answers})); } catch (_) { setNotice('O navegador não conseguiu guardar esta prévia; ela pode sumir ao recarregar.'); } };
+
+  root.innerHTML = `<div class="pg-wrap">
+    <header class="pg-header"><div><h3>Grupos</h3><p>Comunidades para conversar sobre o que você ama.</p></div><button type="button" class="pg-primary" data-action="toggle-create" aria-expanded="false">＋ Criar comunidade</button></header>
+    <div class="pg-local-note" role="status">Prévia local: entradas, conversas e respostas ficam só neste aparelho, sem aparecer para outras usuárias.</div>
+    <form class="pg-create" id="pg-create-form" hidden>
+      <div class="pg-create-title">Nova comunidade</div>
+      <label>Nome do grupo<input name="name" maxlength="50" required placeholder="Ex.: Clube dos livros"></label>
+      <label>Tema<input name="topic" maxlength="40" required placeholder="Ex.: Livros e fantasia"></label>
+      <label>Descrição <span>(opcional)</span><textarea name="description" maxlength="150" rows="2" placeholder="Sobre o que vocês vão conversar?"></textarea></label>
+      <div class="pg-actions"><button type="button" class="pg-secondary" data-action="toggle-create">Cancelar</button><button type="submit" class="pg-primary">Criar e abrir</button></div>
+    </form>
+    <label class="pg-search"><span>Buscar comunidade por tema</span><input id="pg-search" type="search" autocomplete="off" placeholder="Moda, sapatos, livros…"></label>
+    <div class="pg-tags" aria-label="Sugestões de temas"><button type="button" data-tag="moda">Moda</button><button type="button" data-tag="cinema">Cinema</button><button type="button" data-tag="livros">Livros</button></div>
+    <div class="pg-confirm" id="pg-confirm" role="region" aria-live="polite" hidden></div>
+    <section class="pg-list-area" id="pg-list-area"><h4>Comunidades para explorar</h4><div id="pg-list" class="pg-list"></div></section>
+    <section id="pg-detail" class="pg-detail" hidden></section>
+  </div>`;
+
+  const style = document.createElement('link');
+  style.id = 'papola-groups-style-v1';
+  style.rel = 'stylesheet';
+  style.href = './papola-grupos-comunidades-v1.css?v=20270101-0331b';
+  document.head.appendChild(style);
+
+
+  const listEl = root.querySelector('#pg-list');
+  const searchEl = root.querySelector('#pg-search');
+  const listArea = root.querySelector('#pg-list-area');
+  const detailEl = root.querySelector('#pg-detail');
+  const confirmEl = root.querySelector('#pg-confirm');
+  let pendingJoin = '';
+  let currentGroup = '';
+  function setNotice(message) {
+    const note = root.querySelector('.pg-local-note');
+    if (note) note.textContent = message;
+  }
+  function renderList() {
+    const term = (searchEl.value || '').trim().toLocaleLowerCase('pt-BR');
+    const filtered = allGroups().filter(g => `${g.name} ${g.topic} ${g.description}`.toLocaleLowerCase('pt-BR').includes(term));
+    listEl.innerHTML = filtered.length ? filtered.map(g => {
+      const joined = isJoined(g.id);
