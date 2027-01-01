@@ -1,0 +1,62 @@
+(() => {
+  'use strict';
+  const root = document.getElementById('groupsSheet');
+  if (!root || root.dataset.papolaGroupsReady === '1') return;
+  root.dataset.papolaGroupsReady = '1';
+
+  const STORE_KEY = 'papola.groups.communities.v1.local';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const art = (kind) => {
+    const type = String(kind || '').toLowerCase();
+    let bg = '#fff0f5', accent = '#b34e77', label = 'MODA';
+    let drawing = '<path d="M77 120c8-22 18-34 30-39l12 15 16 1 14-13 14 10c7 7 10 14 12 26l-9 5-9-14-8 24H96l-8-20-7 8z" fill="#b34e77"/><path d="M111 83l-4-18m28 22 4-18" stroke="#7d3152" stroke-width="6" stroke-linecap="round"/><circle cx="121" cy="75" r="4" fill="#ffd56c"/>';
+    if (/diabo|prada|cinema|filme|moda/.test(type) && /diabo|prada|cinema|filme/.test(type)) {
+      bg = '#f8e8ed'; accent = '#a83f5c'; label = 'ESTILO';
+      drawing = '<path d="M72 89c14-17 32-22 49-14l-6 21c-15-6-29-4-43 5zM128 75c17-8 35-3 49 14l-1 12c-14-9-28-11-43-5z" fill="#26202a"/><path d="M114 88q8-9 16 0" fill="none" stroke="#26202a" stroke-width="6"/><path d="M91 130c20 6 38 6 58 0l-5 9H95z" fill="#c74461"/><path d="M104 138l-5 26m39-26 4 26" stroke="#c74461" stroke-width="5" stroke-linecap="round"/>';
+    } else if (/harry|potter|magia|livro|fantasia/.test(type)) {
+      bg = '#ecebff'; accent = '#5d55a4'; label = 'MAGIA';
+      drawing = '<path d="M79 146l37-53 43 7 15 50z" fill="#6962ad"/><path d="M116 93l-2-17 20-17 20 19-2 22z" fill="#f5c861"/><path d="M134 61v-13m-7 20-12-8m25 8 12-8" stroke="#ffd66e" stroke-width="4" stroke-linecap="round"/><path d="M62 143h115" stroke="#493f8d" stroke-width="4" stroke-linecap="round"/><circle cx="79" cy="68" r="3" fill="#f8c95f"/><circle cx="178" cy="54" r="3" fill="#f8c95f"/><path d="M100 146v-29h18v29m18 0v-37h20v37" fill="#f2efff"/>';
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><rect width="240" height="180" rx="22" fill="${bg}"/><circle cx="199" cy="34" r="20" fill="#ffffff" opacity=".65"/><path d="M0 151c44-25 77 2 120-8s74-16 120 7v30H0z" fill="#ffffff" opacity=".65"/>${drawing}<text x="17" y="29" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="${accent}">${label}</text></svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  };
+  const groups = [
+    {id:'moda-sapatos',name:'Moda & Sapatos',topic:'Moda',description:'Looks, tendências, calçados e achadinhos do dia a dia.',quiz:{image:art('moda'),alt:'Ilustração de roupas e acessórios em tons rosados',question:'Para que serve um guarda-roupa cápsula?',options:['Combinar poucas peças versáteis','Guardar roupas sem usar','Ter uma peça de cada cor'],correct:0}},
+    {id:'diabo-veste-prada',name:'O Diabo Veste Prada',topic:'Cinema e moda',description:'Um cantinho para rever cenas, personagens e looks icônicos.',quiz:{image:art('prada'),alt:'Ilustração editorial de óculos e salto vermelho',question:'Quem é a editora-chefe da revista Runway?',options:['Miranda Priestly','Andrea Sachs','Emily Charlton'],correct:0}},
+    {id:'harry-potter',name:'Harry Potter',topic:'Livros e fantasia',description:'Livros, personagens, casas e teorias do mundo bruxo.',quiz:{image:art('harry potter'),alt:'Ilustração de um castelo mágico sob estrelas',question:'Qual é o nome da escola de magia frequentada por Harry?',options:['Hogwarts','Durmstrang','Beauxbatons'],correct:0}}
+  ];
+  function loadState() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      return {joined:Array.isArray(v.joined)?v.joined:[],created:Array.isArray(v.created)?v.created:[],messages:v.messages&&typeof v.messages==='object'?v.messages:{},answers:v.answers&&typeof v.answers==='object'?v.answers:{}};
+    } catch (_) { return {joined:[],created:[],messages:{},answers:{}}; }
+  }
+  const state = loadState();
+  const allGroups = () => [...groups, ...state.created];
+  const getGroup = id => allGroups().find(g => g.id === id);
+  const isJoined = id => state.joined.includes(id);
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify({joined:state.joined,created:state.created,messages:state.messages,answers:state.answers})); } catch (_) { setNotice('O navegador não conseguiu guardar esta prévia; ela pode sumir ao recarregar.'); } };
+
+  root.innerHTML = `<div class="pg-wrap">
+    <header class="pg-header"><div><h3>Grupos</h3><p>Comunidades para conversar sobre o que você ama.</p></div><button type="button" class="pg-primary" data-action="toggle-create" aria-expanded="false">＋ Criar comunidade</button></header>
+    <div class="pg-local-note" role="status">Prévia local: entradas, conversas e respostas ficam só neste aparelho, sem aparecer para outras usuárias.</div>
+    <form class="pg-create" id="pg-create-form" hidden>
+      <div class="pg-create-title">Nova comunidade</div>
+      <label>Nome do grupo<input name="name" maxlength="50" required placeholder="Ex.: Clube dos livros"></label>
+      <label>Tema<input name="topic" maxlength="40" required placeholder="Ex.: Livros e fantasia"></label>
+      <label>Descrição <span>(opcional)</span><textarea name="description" maxlength="150" rows="2" placeholder="Sobre o que vocês vão conversar?"></textarea></label>
+      <div class="pg-actions"><button type="button" class="pg-secondary" data-action="toggle-create">Cancelar</button><button type="submit" class="pg-primary">Criar e abrir</button></div>
+    </form>
+    <label class="pg-search"><span>Buscar comunidade por tema</span><input id="pg-search" type="search" autocomplete="off" placeholder="Moda, sapatos, livros…"></label>
+    <div class="pg-tags" aria-label="Sugestões de temas"><button type="button" data-tag="moda">Moda</button><button type="button" data-tag="cinema">Cinema</button><button type="button" data-tag="livros">Livros</button></div>
+    <div class="pg-confirm" id="pg-confirm" role="region" aria-live="polite" hidden></div>
+    <section class="pg-list-area" id="pg-list-area"><h4>Comunidades para explorar</h4><div id="pg-list" class="pg-list"></div></section>
+    <section id="pg-detail" class="pg-detail" hidden></section>
+  </div>`;
+
+  const style = document.createElement('link');
+  style.id = 'papola-groups-style-v1';
+  style.rel = 'stylesheet';
+  style.href = './papola-grupos-comunidades-v1.css?v=20270101-0324';
+  document.head.appendChild(style);
+
