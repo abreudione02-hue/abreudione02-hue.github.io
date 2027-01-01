@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7fa">
+  <meta name="description" content="Prévia independente da área Comunidades da Papola V7 atualizada.">
+  <title>Papola · Comunidades (prévia V7 atual)</title>
+  <style>
+    :root{color-scheme:light;--ink:#432b38;--muted:#715b66;--pink:#a64e74}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#fff7fa 0,#fff 340px);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    .site-head{min-height:58px;padding:10px max(16px,calc((100vw - 960px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #f5e7ed;background:#ffffffd9}
+    .brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:750;letter-spacing:.01em}
+    .brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:var(--pink);color:#fff;font-size:18px}
+    .brand small{display:block;color:#8b6e7d;font-size:10px;font-weight:600;letter-spacing:.04em}
+    .test-badge{font-size:11px;font-weight:700;color:#844763;background:#fff0f5;border:1px solid #f2dce6;padding:6px 10px;border-radius:999px;white-space:nowrap}
+    main{max-width:960px;margin:0 auto;padding:25px 14px 36px}
+    .intro{padding:0 12px 12px}.eyebrow{margin:0 0 5px;color:#985373;font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+    h1{margin:0;color:var(--ink);font-size:clamp(24px,5vw,32px);line-height:1.15}
+    .intro-copy{max-width:620px;margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+    #groupsSheet{margin-top:6px;border:1px solid #f0dce5;border-radius:20px;background:#fff;box-shadow:0 12px 35px #6428470b;overflow:hidden}
+    .footnote{max-width:900px;margin:14px auto 0;padding:0 12px;color:#806c76;font-size:11px;line-height:1.5}
+    @media(max-width:520px){.site-head{padding-left:14px;padding-right:14px}main{padding-top:20px}.test-badge{font-size:10px;padding:5px 8px}}
+  </style>
+</head>
+<body>
+  <header class="site-head">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">P</span><span>Papola<small>PRÉVIA SEPARADA</small></span></div>
+    <span class="test-badge">V7 atual · build 0331b</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Uma área de cada vez</p>
+      <h1 id="page-title">Comunidades</h1>
+      <p class="intro-copy">Esta cópia isolada usa a Comunidade da Papola V7 atualizada. A Papola principal, o Clima e o botão do rodapé ficam intactos.</p>
+    </section>
+    <div id="groupsSheet" aria-label="Comunidades da Papola"></div>
+    <p class="footnote">Prévia independente. O que você criar ou escrever fica só neste navegador; ainda não sincroniza com outras usuárias.</p>
+  </main>
+  <script src="./groups-loader.js?v=20270101-0331b"></script>
+</body>
+</html>
