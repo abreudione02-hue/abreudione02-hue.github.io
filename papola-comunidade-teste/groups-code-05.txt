@@ -1,0 +1,16 @@
+      const toggle = root.querySelector('[data-action="toggle-create"].pg-primary'); if (toggle) toggle.setAttribute('aria-expanded','false');
+      searchEl.value = ''; renderList(); renderDetail(id,'chat');
+    } else if (e.target.id === 'pg-message-form') {
+      e.preventDefault();
+      const input = root.querySelector('#pg-message-input');
+      const text = (input.value || '').trim();
+      if (!text || !currentGroup) return;
+      const messages = Array.isArray(state.messages[currentGroup]) ? state.messages[currentGroup] : [];
+      messages.push({text,time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+      state.messages[currentGroup] = messages; save(); renderDetail(currentGroup,'chat');
+      const list = root.querySelector('.pg-message-list'); if (list) list.scrollTop = list.scrollHeight;
+      const field = root.querySelector('#pg-message-input'); if (field) field.focus();
+    }
+  });
+  renderList();
+})();
