@@ -1,0 +1,52 @@
+      <section class="pg-quiz-panel" ${selectedTab==='quiz'?'':'hidden'}><img class="pg-quiz-image" src="${esc(g.quiz?.image || art(g.topic))}" alt="${esc(g.quiz?.alt || 'Ilustração do tema da comunidade')}"><div class="pg-quiz-label">Quiz da comunidade</div><h4 class="pg-quiz-question">${esc(g.quiz?.question || `Qual assunto você quer ver primeiro em ${g.name}?`)}</h4><div class="pg-answers">${options.map((option,i)=>`<button type="button" class="pg-answer" data-action="answer" data-index="${i}" aria-pressed="${answered&&answerIndex===i}" ${answered?'disabled':''}>${esc(option)}</button>`).join('')}</div>${answered?`<p class="pg-quiz-result" data-kind="${resultKind}">${resultText}</p><button type="button" class="pg-secondary" data-action="retry-quiz" style="margin-top:8px">Responder de novo</button>`:''}</section>`;
+  }
+
+  root.addEventListener('input', e => { if (e.target === searchEl) renderList(); });
+  root.addEventListener('click', e => {
+    const button = e.target.closest('button[data-action],button[data-tag]');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.tag) { searchEl.value = button.dataset.tag; renderList(); searchEl.focus(); return; }
+    const action = button.dataset.action;
+    if (action === 'toggle-create') {
+      const form = root.querySelector('#pg-create-form');
+      form.hidden = !form.hidden;
+      const toggle = root.querySelector('[data-action="toggle-create"].pg-primary');
+      if (toggle) toggle.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) form.querySelector('input[name="name"]').focus();
+    } else if (action === 'join') {
+      pendingJoin = button.dataset.id || '';
+      renderList();
+      confirmEl.scrollIntoView({block:'nearest',behavior:'smooth'});
+    } else if (action === 'cancel-join') {
+      pendingJoin = ''; renderList();
+    } else if (action === 'confirm-join') {
+      const id = button.dataset.id || pendingJoin;
+      if (id && getGroup(id) && !isJoined(id)) state.joined.push(id);
+      pendingJoin = ''; save(); renderList(); renderDetail(id, 'chat');
+    } else if (action === 'open') {
+      renderDetail(button.dataset.id || '', 'chat');
+    } else if (action === 'back') {
+      currentGroup = ''; detailEl.hidden = true; listArea.hidden = false; renderList();
+    } else if (action === 'tab') {
+      renderDetail(currentGroup, button.dataset.tab === 'quiz' ? 'quiz' : 'chat');
+    } else if (action === 'answer') {
+      const g = getGroup(currentGroup);
+      const i = Number(button.dataset.index);
+      if (g && Number.isInteger(i) && i >= 0 && i < (g.quiz?.options || []).length) { state.answers[currentGroup] = i; save(); renderDetail(currentGroup, 'quiz'); }
+    } else if (action === 'retry-quiz') {
+      delete state.answers[currentGroup]; save(); renderDetail(currentGroup, 'quiz');
+    }
+  });
+  root.addEventListener('submit', e => {
+    if (e.target.id === 'pg-create-form') {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get('name') || '').trim();
+      const topic = String(fd.get('topic') || '').trim();
+      const description = String(fd.get('description') || '').trim();
+      if (!name || !topic) return;
+      const id = `custom-${Date.now()}`;
+      const image = art(topic);
+      const g = {id,name,topic,description:description || `Conversa sobre ${topic}, com espaço para trocar dicas e experiências.`,created:true,quiz:{image,alt:`Ilustração do tema ${topic}`,question:`O que você quer ver primeiro em “${name}”?`,options:['Dicas práticas','Novidades do tema','Experiências do grupo'],correct:null}};
+      state.created.push(g); state.joined.push(id); state.messages[id] = []; save();
+      e.target.reset(); e.target.hidden = true;
