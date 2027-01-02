@@ -1,0 +1,55 @@
+    const filtered = allGroups().filter(g => `${g.name} ${g.topic} ${g.description}`.toLocaleLowerCase('pt-BR').includes(term));
+    listEl.innerHTML = filtered.length ? filtered.map(g => {
+      const joined = isJoined(g.id);
+      return `<article class="pg-card"><div class="pg-card-main"><div class="pg-card-title">${esc(g.name)}</div><span class="pg-card-topic">${esc(g.topic)}</span><p class="pg-card-description">${esc(g.description || 'Uma comunidade para trocar ideias sobre este tema.')}</p></div><button type="button" class="${joined?'pg-secondary':'pg-primary'}" data-action="${joined?'open':'join'}" data-id="${esc(g.id)}">${joined?'Abrir':'Entrar'}</button></article>`;
+    }).join('') : '<div class="pg-empty">Não achei uma comunidade com esse tema. Você pode criar uma.</div>';
+    if (pendingJoin) {
+      const g = getGroup(pendingJoin);
+      confirmEl.hidden = !g;
+      confirmEl.innerHTML = g ? `<strong>Entrar em ${esc(g.name)}?</strong><p>Na prévia, sua participação fica só neste aparelho. Quer continuar?</p><div class="pg-actions"><button type="button" class="pg-secondary" data-action="cancel-join">Agora não</button><button type="button" class="pg-primary" data-action="confirm-join" data-id="${esc(g.id)}">Confirmar e entrar</button></div>` : '';
+    } else { confirmEl.hidden = true; confirmEl.innerHTML = ''; }
+  }
+  function renderQuizCard(quiz) {
+    const options = Array.isArray(quiz.options) ? quiz.options : [];
+    const answered = Number.isInteger(state.answers[quiz.id]);
+    const answerIndex = state.answers[quiz.id];
+    const correct = Number.isInteger(quiz.correct) ? quiz.correct : -1;
+    const resultText = answered ? (answerIndex === correct ? 'Boa! Você acertou.' : `A resposta certa é “${esc(options[correct] || '')}”.`) : '';
+    const resultKind = answered ? (answerIndex === correct ? 'ok' : 'wrong') : '';
+    return `<article class="pg-quiz-card"><img class="pg-quiz-image" src="${esc(quiz.image)}" alt="${esc(quiz.alt || 'Imagem escolhida para o quiz')}"><div class="pg-quiz-label">Jogo da comunidade</div><h4 class="pg-quiz-question">${esc(quiz.question)}</h4><div class="pg-answers">${options.map((option,i)=>`<button type="button" class="pg-answer" data-action="answer" data-quiz-id="${esc(quiz.id)}" data-index="${i}" aria-pressed="${answered&&answerIndex===i}" ${answered?'disabled':''}>${esc(option)}</button>`).join('')}</div>${answered?`<p class="pg-quiz-result" data-kind="${resultKind}">${resultText}</p><button type="button" class="pg-secondary" data-action="retry-quiz" data-quiz-id="${esc(quiz.id)}" style="margin-top:8px">Responder de novo</button>`:''}</article>`;
+  }
+  function renderDetail(id, selectedTab = 'chat') {
+    const g = getGroup(id);
+    if (!g || !isJoined(id)) return;
+    if (currentGroup !== id) { quizFormOpen = false; selectedQuizImage = ''; selectedQuizFile = null; imagePickerToken++; }
+    currentGroup = id;
+    listArea.hidden = true;
+    confirmEl.hidden = true;
+    detailEl.hidden = false;
+    const messages = Array.isArray(state.messages[id]) ? state.messages[id] : [];
+    const msgHtml = messages.length ? messages.map(m => `<div class="pg-message"><span class="pg-message-name">Você</span>${esc(m.text)}<span class="pg-message-time">${esc(m.time || '')}</span></div>`).join('') : '<div class="pg-message-empty">Ainda não tem conversa por aqui. Se quiser, comece com um oi.</div>';
+    const quizzes = getQuizzes(id);
+    const quizHtml = quizzes.length ? quizzes.slice().reverse().map(renderQuizCard).join('') : '<div class="pg-quiz-empty">Ainda não tem jogo por aqui. Qualquer participante pode criar o primeiro.</div>';
+    const formHtml = quizFormOpen ? `<form class="pg-create pg-quiz-compose" id="pg-quiz-form"><div class="pg-create-title">Criar um jogo</div><label>Imagem do jogo<input id="pg-quiz-image-file" name="image" type="file" accept="image/*" required><span>Escolha uma imagem do celular; ela fica salva só nesta prévia.</span></label><div class="pg-image-preview" id="pg-quiz-image-preview">${selectedQuizImage?`<img src="${esc(selectedQuizImage)}" alt="Prévia da imagem escolhida">`:'A imagem escolhida aparece aqui.'}</div><label>Pergunta<input name="question" maxlength="180" required placeholder="Escreva a pergunta"></label><fieldset class="pg-quiz-options"><legend>Respostas e correta</legend>${[0,1,2].map(i=>`<div class="pg-quiz-option-row"><label>Opção ${i+1}<input name="option${i+1}" maxlength="90" required placeholder="Escreva a opção ${i+1}"></label><label class="pg-correct-choice"><input type="radio" name="correct" value="${i}" required> Certa</label></div>`).join('')}</fieldset><div class="pg-actions"><button type="button" class="pg-secondary" data-action="cancel-quiz">Cancelar</button><button type="submit" class="pg-primary">Criar jogo</button></div></form>` : '';
+    detailEl.innerHTML = `<button type="button" class="pg-back" data-action="back">‹ Voltar às comunidades</button><h3>${esc(g.name)}</h3><p class="pg-detail-intro">${esc(g.description || 'Comunidade para trocar ideias sobre este tema.')} <span class="pg-card-topic">${esc(g.topic)}</span></p>
+      <div class="pg-tabs" role="tablist" aria-label="Área da comunidade"><button type="button" role="tab" data-action="tab" data-tab="chat" aria-selected="${selectedTab==='chat'}">Conversa</button><button type="button" role="tab" data-action="tab" data-tab="quiz" aria-selected="${selectedTab==='quiz'}">Quiz</button></div>
+      <section class="pg-chat-panel" ${selectedTab==='chat'?'':'hidden'}><div class="pg-message-list" aria-live="polite">${msgHtml}</div><form class="pg-message-form" id="pg-message-form"><label class="sr-only" for="pg-message-input">Sua mensagem</label><input id="pg-message-input" name="message" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem…" required><button type="submit">Enviar</button></form></section>
+      <section class="pg-quiz-panel" ${selectedTab==='quiz'?'':'hidden'}><div class="pg-quiz-topline"><div><div class="pg-quiz-label">Jogos da comunidade</div><p>Qualquer participante que entrou pode criar um quiz.</p></div><button type="button" class="pg-primary" data-action="toggle-quiz-form">＋ Criar jogo</button></div>${formHtml}<div class="pg-quiz-list">${quizHtml}</div></section>`;
+  }
+
+  root.addEventListener('input', e => { if (e.target === searchEl) renderList(); });
+  root.addEventListener('change', async e => {
+    if (e.target.id !== 'pg-quiz-image-file') return;
+    const file = e.target.files && e.target.files[0];
+    const preview = root.querySelector('#pg-quiz-image-preview');
+    const token = ++imagePickerToken;
+    selectedQuizImage = '';
+    selectedQuizFile = file || null;
+    if (!file) { if (preview) preview.textContent = 'A imagem escolhida aparece aqui.'; return; }
+    if (preview) preview.textContent = 'Preparando imagem…';
+    try {
+      const data = await prepareImage(file);
+      if (token !== imagePickerToken) return;
+      selectedQuizImage = data;
+      if (preview) preview.innerHTML = `<img src="${esc(data)}" alt="Prévia da imagem escolhida">`;
+    } catch (error) {
