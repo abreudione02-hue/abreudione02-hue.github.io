@@ -1,0 +1,56 @@
+      if (token !== imagePickerToken) return;
+      selectedQuizFile = null;
+      if (preview) preview.textContent = error.message || 'Não consegui abrir essa imagem. Tente outra.';
+      setNotice(error.message || 'Não consegui preparar a imagem.');
+    }
+  });
+  root.addEventListener('click', e => {
+    const button = e.target.closest('button[data-action],button[data-tag]');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.tag) { searchEl.value = button.dataset.tag; renderList(); searchEl.focus(); return; }
+    const action = button.dataset.action;
+    if (action === 'toggle-create') {
+      const form = root.querySelector('#pg-create-form');
+      form.hidden = !form.hidden;
+      const toggle = root.querySelector('[data-action="toggle-create"].pg-primary');
+      if (toggle) toggle.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) form.querySelector('input[name="name"]').focus();
+    } else if (action === 'join') {
+      pendingJoin = button.dataset.id || '';
+      renderList();
+      confirmEl.scrollIntoView({block:'nearest',behavior:'smooth'});
+    } else if (action === 'cancel-join') {
+      pendingJoin = ''; renderList();
+    } else if (action === 'confirm-join') {
+      const id = button.dataset.id || pendingJoin;
+      if (id && getGroup(id) && !isJoined(id)) state.joined.push(id);
+      pendingJoin = ''; save(); renderList(); renderDetail(id, 'chat');
+    } else if (action === 'open') {
+      renderDetail(button.dataset.id || '', 'chat');
+    } else if (action === 'back') {
+      currentGroup = ''; quizFormOpen = false; selectedQuizImage = ''; selectedQuizFile = null; imagePickerToken++; detailEl.hidden = true; listArea.hidden = false; renderList();
+    } else if (action === 'tab') {
+      renderDetail(currentGroup, button.dataset.tab === 'quiz' ? 'quiz' : 'chat');
+    } else if (action === 'toggle-quiz-form') {
+      quizFormOpen = !quizFormOpen;
+      if (!quizFormOpen) { selectedQuizImage = ''; selectedQuizFile = null; imagePickerToken++; }
+      renderDetail(currentGroup, 'quiz');
+    } else if (action === 'cancel-quiz') {
+      quizFormOpen = false; selectedQuizImage = ''; selectedQuizFile = null; imagePickerToken++;
+      renderDetail(currentGroup, 'quiz');
+    } else if (action === 'answer') {
+      const quizId = button.dataset.quizId || '';
+      const quiz = getQuizzes(currentGroup).find(item => item.id === quizId);
+      const i = Number(button.dataset.index);
+      if (quiz && Number.isInteger(i) && i >= 0 && i < quiz.options.length) { state.answers[quizId] = i; save(); renderDetail(currentGroup, 'quiz'); }
+    } else if (action === 'retry-quiz') {
+      const quizId = button.dataset.quizId || '';
+      delete state.answers[quizId]; save(); renderDetail(currentGroup, 'quiz');
+    }
+  });
+  root.addEventListener('submit', async e => {
+    if (e.target.id === 'pg-create-form') {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get('name') || '').trim();
+      const topic = String(fd.get('topic') || '').trim();
