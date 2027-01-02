@@ -1,0 +1,55 @@
+      const description = String(fd.get('description') || '').trim();
+      if (!name || !topic) return;
+      const id = `custom-${Date.now()}`;
+      const g = {id,name,topic,description:description || `Conversa sobre ${topic}, com espaço para trocar dicas e experiências.`,created:true};
+      state.created.push(g); state.joined.push(id); state.messages[id] = []; save();
+      e.target.reset(); e.target.hidden = true;
+      const toggle = root.querySelector('[data-action="toggle-create"].pg-primary'); if (toggle) toggle.setAttribute('aria-expanded','false');
+      searchEl.value = ''; renderList(); renderDetail(id,'chat');
+    } else if (e.target.id === 'pg-quiz-form') {
+      e.preventDefault();
+      const form = e.target;
+      const submit = form.querySelector('button[type="submit"]');
+      const fd = new FormData(form);
+      const question = String(fd.get('question') || '').trim();
+      const options = [1,2,3].map(i => String(fd.get(`option${i}`) || '').trim());
+      const correctValue = fd.get('correct');
+      const correct = correctValue === null ? -1 : Number(correctValue);
+      const file = fd.get('image');
+      const groupId = currentGroup;
+      if (!question || options.some(value => !value) || new Set(options.map(v => v.toLocaleLowerCase('pt-BR'))).size !== options.length || !Number.isInteger(correct) || correct < 0 || correct > 2) {
+        setNotice('Preencha a pergunta, três opções diferentes e marque a correta.'); return;
+      }
+      if (submit) { submit.disabled = true; submit.textContent = 'Preparando…'; }
+      try {
+        const image = selectedQuizImage && selectedQuizFile === file ? selectedQuizImage : await prepareImage(file);
+        if (currentGroup !== groupId || !isJoined(groupId)) return;
+        const quiz = {id:`quiz-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,image,alt:String(file.name || 'Imagem escolhida pela participante'),question,options,correct};
+        const next = getQuizzes(groupId).slice();
+        next.push(quiz);
+        state.quizzes[groupId] = next;
+        if (!save()) {
+          state.quizzes[groupId] = next.slice(0, -1);
+          if (submit) { submit.disabled = false; submit.textContent = 'Criar jogo'; }
+          return;
+        }
+        quizFormOpen = false; selectedQuizImage = ''; selectedQuizFile = null; imagePickerToken++;
+        renderDetail(groupId, 'quiz');
+      } catch (error) {
+        setNotice(error.message || 'Não consegui criar esse jogo. Tente uma imagem menor.');
+        if (submit) { submit.disabled = false; submit.textContent = 'Criar jogo'; }
+      }
+    } else if (e.target.id === 'pg-message-form') {
+      e.preventDefault();
+      const input = root.querySelector('#pg-message-input');
+      const text = (input.value || '').trim();
+      if (!text || !currentGroup) return;
+      const messages = Array.isArray(state.messages[currentGroup]) ? state.messages[currentGroup] : [];
+      messages.push({text,time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+      state.messages[currentGroup] = messages; save(); renderDetail(currentGroup,'chat');
+      const list = root.querySelector('.pg-message-list'); if (list) list.scrollTop = list.scrollHeight;
+      const field = root.querySelector('#pg-message-input'); if (field) field.focus();
+    }
+  });
+  renderList();
+})();
